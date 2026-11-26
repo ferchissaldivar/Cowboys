@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Legado del #88 | Dallas Cowboys Scrollytelling</title>
+
+  <!-- Tailwind CSS para diseño responsivo y utilidades de layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat (Display deportivo como la referencia) + Inter (Lectura editorial) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- D3.js v7 para las visualizaciones de datos (Pieza 1 y Pieza 4) -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cowboys: {
+              navy: '#002244',
+              royal: '#0033A0',
+              sky: '#0055D4',
+              silver: '#869397',
+              silverLight: '#E5E7EB',
+              bg: '#F8FAFC'
+            }
+          },
+          fontFamily: {
+            display: ['Montserrat', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base editoriales inspirados en The Pudding y la referencia visual */
+    body {
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Texto vertical gigante en el margen derecho (estilo portada de referencia) */
+    .vertical-watermark {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Barra de progreso de lectura superior */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #002244 0%, #0033A0 65%, #869397 100%);
+      width: 0%;
+      z-index: 60;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Estilos de tarjetas de narrativa en el scrollytelling */
+    .step-card {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.42;
+      transform: translateY(6px);
+      border-left: 4px solid #CBD5E1;
+    }
+
+    .step-card.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      border-left: 4px solid #0033A0;
+      box-shadow: 0 18px 40px -15px rgba(0, 34, 68, 0.14);
+    }
+
+    /* Contenedor sticky responsivo para las gráficas */
+    .sticky-graphic-wrapper {
+      position: sticky;
+      top: 1rem;
+      z-index: 20;
+    }
+
+    @media (min-width: 1024px) {
+      .sticky-graphic-wrapper {
+        top: 5vh;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+    }
+
+    /* Tooltip flotante personalizado para D3 */
+    #d3-tooltip {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 70;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      transform: translateY(4px);
+    }
+
+    #d3-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animaciones suaves para tarjetas D3 */
+    .player-d3-card {
+      transition: opacity 0.35s ease, transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .player-d3-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(0, 51, 160, 0.2);
+    }
+
+    /* Asegurar que los embeds de Flourish mantengan su interacción nativa limpia */
+    .flourish-container {
+      width: 100%;
+      min-height: 430px;
+      position: relative;
+    }
+
+    @media (min-width: 1024px) {
+      .flourish-container {
+        min-height: 540px;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cowboys-royal selection:text-white">
+
+  <!-- Barra de progreso de lectura -->
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <!-- Tooltip flotante global para visualizaciones D3 -->
+  <div id="d3-tooltip" class="bg-cowboys-navy text-white rounded-xl shadow-2xl p-4 max-w-xs border border-cowboys-royal/40 text-xs leading-relaxed"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SECCIÓN 0: PORTADA EDITORIAL (Estilo referencia deportiva adjunta)    -->
+  <!-- ===================================================================== -->
+  <header class="relative min-h-screen w-full bg-white overflow-hidden border-b border-slate-200 flex items-center">
+    <!-- Marca de agua tipográfica vertical derecha (idéntica a la referencia) -->
+    <div aria-hidden="true" class="vertical-watermark hidden sm:block absolute right-1 md:right-3 top-0 bottom-0 font-display font-black text-[5.5rem] md:text-[7.5rem] lg:text-[9rem] tracking-tighter text-slate-200/85 leading-none z-0">
+      COWBOYS 88
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 py-12 lg:py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+        <!-- Columna Izquierda: Composición gráfica en doble capa (Jugador #88 + Silueta fantasma) -->
+        <div class="lg:col-span-6 relative flex justify-center items-end min-h-[340px] sm:min-h-[440px] lg:min-h-[560px]">
+          <!-- Arte vectorial SVG inspirado fielmente en la composición de la captura adjunta -->
+          <svg viewBox="0 0 600 620" class="w-full max-w-[540px] h-auto overflow-visible" role="img" aria-label="Ilustración editorial del dorsal 88 de los Dallas Cowboys en doble exposición">
+            <defs>
+              <linearGradient id="silverHelmet" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F1F5F9" />
+                <stop offset="50%" stop-color="#CBD5E1" />
+                <stop offset="100%" stop-color="#94A3B8" />
+              </linearGradient>
+              <linearGradient id="jerseyShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="85%" stop-color="#F1F5F9" />
+                <stop offset="100%" stop-color="#E2E8F0" />
+              </linearGradient>
+              <linearGradient id="fadeBottom" x1="0%" y1="70%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+              </linearGradient>
+            </defs>
+
+            <!-- CAPA FONDO: Silueta fantasma translúcida de mayor escala (doble exposición) -->
+            <g opacity="0.14" transform="translate(155, 15) scale(1.06)">
+              <!-- Casco fondo -->
+              <path d="M125 95 C125 42, 215 42, 215 95 C215 135, 195 162, 170 165 C145 162, 125 135, 125 95 Z" fill="#94A3B8" />
+              <!-- Franjas casco fondo -->
+              <rect x="161" y="55" width="7" height="65" rx="3" fill="#0033A0" />
+              <rect x="173" y="55" width="7" height="65" rx="3" fill="#0033A0" />
+              <!-- Visor y careta fondo -->
+              <path d="M135 98 Q170 112 205 98 L200 128 Q170 140 140 128 Z" fill="#475569" />
+              <path d="M135 112 L205 112 M138 124 L202 124 M155 102 L155 148 M185 102 L185 148" stroke="#CBD5E1" stroke-width="3" />
+              <!-- Hombreras y torso fondo -->
+              <path d="M72 195 Q115 165 170 165 Q225 165 268 195 L252 440 L88 440 Z" fill="#CBD5E1" />
+              <!-- Dorsal 88 tenue fondo -->
+              <text x="170" y="325" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="112" fill="#0033A0" letter-spacing="-4">88</text>
+            </g>
+
+            <!-- CAPA PRIMER PLANO: Receptor #88 en pose dinámica (estilo referencia) -->
+            <g transform="translate(-10, 85)">
+              <!-- Brazo izquierdo extendido señalando primer down -->
+              <path d="M235 205 L395 145 L412 172 L248 242 Z" fill="#475569" />
+              <!-- Manga blanca con franjas azul royal -->
+              <path d="M225 195 L285 174 L298 214 L235 238 Z" fill="url(#jerseyShadow)" stroke="#CBD5E1" stroke-width="1.5" />
+              <path d="M262 182 L272 178 L284 218 L274 222 Z" fill="#0033A0" />
+              <!-- Muñequera y guante blanco -->
+              <rect x="385" y="146" width="18" height="24" rx="4" transform="rotate(-20 385 146)" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+              <path d="M402 142 L435 122 L442 132 L416 148 L446 146 L447 156 L412 164 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+
+              <!-- Brazo derecho flexionado -->
+              <path d="M98 205 L42 255 L75 182 L102 192 Z" fill="#475569" />
+              <path d="M95 196 L65 232 L92 252 L116 216 Z" fill="url(#jerseyShadow)" stroke="#CBD5E1" stroke-width="1.5" />
+              <!-- Guante mano derecha -->
+              <path d="M68 182 L82 155 L92 160 L86 186 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+
+              <!-- Torso y Jersey Blanco #88 -->
+              <path d="M92 195 Q130 165 175 165 Q220 165 252 195 L236 475 L104 475 Z" fill="url(#jerseyShadow)" stroke="#CBD5E1" stroke-width="2" />
+              <!-- Cuello en V azul marino con escudo NFL -->
+              <path d="M142 167 L173 204 L204 167 L192 165 L173 188 L154 165 Z" fill="#002244" />
+              <rect x="169" y="207" width="8" height="10" rx="2" fill="#0033A0" />
+
+              <!-- Número 88 Icónico en Azul Royal Intenso -->
+              <text x="172" y="328" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="900" font-size="112" fill="#0033A0" letter-spacing="-5">88</text>
+
+              <!-- Casco Plateado Dallas Cowboys -->
+              <g transform="translate(115, 62)">
+                <!-- Calota del casco -->
+                <path d="M12 58 C12 14, 96 14, 96 58 C96 92, 78 112, 54 114 C30 112, 12 92, 12 58 Z" fill="url(#silverHelmet)" stroke="#94A3B8" stroke-width="2" />
+                <!-- Franja central azul-blanco-azul -->
+                <path d="M47 16 L61 16 L59 54 L49 54 Z" fill="#0033A0" />
+                <path d="M52 16 L56 16 L55 54 L53 54 Z" fill="#FFFFFF" />
+                <!-- Estrella azul de los Dallas Cowboys en el lateral -->
+                <polygon points="27,48 30,56 39,56 32,61 34,70 27,65 20,70 22,61 15,56 24,56" fill="#0033A0" stroke="#FFFFFF" stroke-width="1" />
+                <!-- Visor oscuro -->
+                <path d="M34 56 Q62 66 90 56 L86 78 Q62 86 38 78 Z" fill="#1E293B" />
+                <!-- Careta metálica gris -->
+                <path d="M32 68 L92 68 M34 79 L90 79 M38 90 L86 90 M54 60 L54 102 M72 60 L72 102" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Barbiquejo -->
+                <path d="M34 94 Q62 114 86 94" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Degradado inferior para integración limpia con el fondo blanco -->
+            <rect x="0" y="510" width="600" height="110" fill="url(#fadeBottom)" />
+          </svg>
+        </div>
+
+        <!-- Columna Derecha: Tipografía de alto impacto + Título + 3 Cifras Destacadas -->
+        <div class="lg:col-span-6 relative z-10 pr-2 sm:pr-10 lg:pr-14">
+          <!-- Etiqueta editorial superior -->
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cowboys-navy/5 border border-cowboys-navy/15 text-cowboys-navy text-xs font-semibold tracking-wider uppercase mb-4">
+            <span class="w-2 h-2 rounded-full bg-cowboys-royal animate-pulse"></span>
+            Periodismo de Datos · NFL &amp; Dallas Cowboys
+          </div>
+
+          <!-- Número/Palabra Display gigante estilo "ONE" de la imagen de referencia -->
+          <div class="flex items-baseline gap-3 mb-2 select-none">
+            <span class="font-display font-black text-6xl sm:text-7xl lg:text-8xl tracking-tighter text-cowboys-royal leading-none">
+              #88
+            </span>
+            <span class="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-widest text-cowboys-silver">
+              DALLAS LEGACY
+            </span>
+          </div>
+
+          <!-- Título principal confirmado -->
+          <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-[2.65rem] text-cowboys-navy leading-[1.12] tracking-tight mb-4">
+            El Legado del #88: La historia detrás del dorsal más icónico de los Dallas Cowboys
+          </h1>
+
+          <!-- Subtítulo editorial -->
+          <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-7 max-w-xl">
+            Un recorrido basado en datos por las generaciones de receptores, los mariscales de campo y las tardes de gloria que convirtieron dos dígitos en sinónimo de grandeza ofensiva en la NFL.
+          </p>
+
+          <!-- 3 CIFRAS DESTACADAS (Confirmadas en punto 10) -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+            <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+              <div class="font-display font-black text-2xl sm:text-3xl text-cowboys-royal tracking-tight">9</div>
+              <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cowboys-navy mt-1">Receptores clave</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Con producción aérea</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+              <div class="font-display font-black text-2xl sm:text-3xl text-cowboys-navy tracking-tight">38,031</div>
+              <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cowboys-navy mt-1">Yardas totales</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Acumuladas con el #88</div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+              <div class="font-display font-black text-2xl sm:text-3xl text-cowboys-royal tracking-tight">252</div>
+              <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cowboys-navy mt-1">Touchdowns</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Anotados con el dorsal</div>
+            </div>
+          </div>
+
+          <!-- Firma editorial + Trazo caligráfico decorativo (igual a la esquina inferior derecha de la referencia) -->
+          <div class="relative flex items-center justify-between pt-4 border-t border-slate-200">
+            <div>
+              <p class="font-display font-bold text-xs uppercase tracking-widest text-cowboys-navy">
+                Investigación &amp; Visualización de Datos
+              </p>
+              <p class="text-xs text-slate-500 uppercase tracking-wider mt-0.5">
+                Historia de los Dallas Cowboys · 1960 – 2024
+              </p>
+            </div>
+
+            <!-- Trazo caligráfico decorativo SVG -->
+            <svg width="110" height="48" viewBox="0 0 140 60" fill="none" aria-hidden="true" class="text-slate-400/80">
+              <path d="M12 52 C24 10, 32 4, 34 46 C36 22, 54 14, 58 44 C64 26, 82 34, 128 38" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECCIÓN DE APERTURA: CONTEXTO E IMPORTANCIA (Textos pulidos)          -->
+  <!-- ===================================================================== -->
+  <section class="py-16 sm:py-24 px-5 sm:px-8 bg-cowboys-bg border-b border-slate-200">
+    <div class="max-w-3xl mx-auto">
+      <div class="mb-10">
+        <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
+          01 · Apertura &amp; Contexto
+        </span>
+        <h2 class="font-display font-black text-2xl sm:text-3xl text-cowboys-navy mt-2 mb-5">
+          ¿Por qué un número pesa tanto en el vestidor de Dallas?
+        </h2>
+        <p class="text-slate-700 text-lg leading-relaxed mb-5">
+          En la NFL existen dorsales que trascienden las estadísticas individuales para convertirse en una herencia cultural. En los Dallas Cowboys, portar el <strong>#88</strong> no es una simple asignación de utilería: es asumir la responsabilidad de liderar el ataque aéreo de una de las franquicias más seguidas del deporte.
+        </p>
+        <p class="text-slate-700 text-lg leading-relaxed">
+          Desde las recepciones decisivas de la década de los setenta hasta los récords modernos de la liga, el #88 <strong>ha sido</strong> protagonista de los momentos más memorables de la franquicia, acumulando cientos de <strong>TDs</strong> y decenas de miles de yardas que explican la identidad ofensiva del equipo.
+        </p>
+      </div>
+
+      <!-- Bloque destacado de Importancia (con la redacción periodística confirmada) -->
+      <blockquote class="bg-white border-l-4 border-cowboys-royal rounded-r-2xl p-6 sm:p-8 shadow-sm">
+        <p class="text-xs font-display font-bold uppercase tracking-widest text-cowboys-silver mb-2">
+          Importancia histórica
+        </p>
+        <p class="font-display font-bold text-xl sm:text-2xl text-cowboys-navy leading-snug">
+          “Más que un número en el jersey, el #88 representa la historia ofensiva de los Dallas Cowboys a lo largo de distintas generaciones.”
+        </p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PIEZA 1: TARJETAS DE JUGADORES DEL #88 (Scrollytelling + D3.js)       -->
+  <!-- ===================================================================== -->
+  <section id="pieza-1" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
+    <div class="mb-10 max-w-3xl">
+      <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
+        Pieza 1 · Los protagonistas del dorsal
+      </span>
+      <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
+        Quienes han llevado el #88 en su espalda
+      </h2>
+      <p class="text-slate-600 mt-3 text-base sm:text-lg">
+        Desplázate para recorrer cronológicamente a los jugadores que portaron el dorsal #88 en Dallas, o filtra y pasa el cursor sobre cada tarjeta para inspeccionar sus cifras.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Columna Narrativa (Scroll Steps) -->
+      <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
+        <!-- Paso 1.1 -->
+        <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="1" data-step="all">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 1 de 3 · Panorama completo
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            De los primeros años a la consolidación del mito
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Aunque en los años sesenta el #88 tuvo apariciones breves en manos de jugadores como Jim Doran o Sonny Davis, fue a partir de 1973 cuando el dorsal adquirió estatus de leyenda. Cada tarjeta muestra su aporte en <strong>Touchdowns (TDs)</strong> y yardas por recepción.
+          </p>
+        </div>
+
+        <!-- Paso 1.2 -->
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="1" data-step="legends">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 2 de 3 · Campeones y Salón de la Fama
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Drew Pearson y Michael Irvin: el estándar dorado
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <strong>Drew Pearson</strong> (48 TDs, Super Bowl XII) y <strong>Michael Irvin</strong> (65 TDs, tres anillos de Super Bowl en los noventa) convirtieron el #88 en sinónimo de victorias en postemporada y presencia en el Salón de la Fama de Canton.
+          </p>
+        </div>
+
+        <!-- Paso 1.3 -->
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="1" data-step="modern">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 3 de 3 · La explosión estadística moderna
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Dez Bryant y CeeDee Lamb reescriben los libros
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            En el siglo XXI, <strong>Dez Bryant</strong> impuso la marca histórica de recepciones de touchdown de la franquicia (<strong>73 TDs</strong>), mientras que <strong>CeeDee Lamb</strong> rompió el récord de yardas en una sola campaña en 2023 (1,749 yardas).
+          </p>
+        </div>
+      </div>
+
+      <!-- Columna Visual Sticky (D3.js Tarjetas de Jugadores) -->
+      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
+          <!-- Cabecera de controles interactivos -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cowboys-silver block">
+                Dataset: Resumen_88 · Orden cronológico
+              </span>
+              <h4 id="p1-chart-subtitle" class="font-display font-extrabold text-sm sm:text-base text-cowboys-navy">
+                Mostrando: Todos los jugadores históricos (#88)
+              </h4>
+            </div>
+
+            <!-- Botones de filtro rápido -->
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar jugadores del dorsal 88">
+              <button type="button" data-filter="all" class="p1-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cowboys-royal text-white shadow-sm transition">
+                Todos
+              </button>
+              <button type="button" data-filter="legends" class="p1-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Campeones SB
+              </button>
+              <button type="button" data-filter="thousand" class="p1-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                +1,000 Yardas
+              </button>
+            </div>
+          </div>
+
+          <!-- Contenedor D3 donde se renderizan las tarjetas -->
+          <div id="d3-cards-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] lg:max-h-[66vh] overflow-y-auto pr-1"></div>
+
+          <!-- Leyenda inferior -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-cowboys-royal inline-block"></span> Touchdowns (Métrica principal)
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-cowboys-silver inline-block"></span> Yardas totales
+              </span>
+            </div>
+            <span>Pasa el cursor o toca una tarjeta para ver detalles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PIEZA 2: VISUALIZACIÓN EN FLOURISH (Placeholder 2 - Embebido nativo)  -->
+  <!-- ===================================================================== -->
+  <section id="pieza-2" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
+    <div class="mb-10 max-w-3xl">
+      <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
+        Pieza 2 · Evolución y Contexto Comparativo
+      </span>
+      <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
+        El impacto del #88 en la producción ofensiva
+      </h2>
+      <p class="text-slate-600 mt-3 text-base sm:text-lg">
+        Explora directamente la gráfica interactiva para comparar el rendimiento del dorsal frente a otras referencias ofensivas del equipo.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Columna Narrativa (Scroll Steps) -->
+      <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
+        <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="2" data-step="0">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Lectura 1 · Tendencia general
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Un pilar constante a lo largo de las décadas
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Al observar la evolución histórica, el dorsal #88 mantiene picos sostenidos de participación cada vez que la franquicia atraviesa etapas competitivas de postemporada.
+          </p>
+        </div>
+
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="2" data-step="1">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Lectura 2 · Interactividad directa
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Explora los puntos clave en el gráfico
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Puedes interactuar libremente con los controles y etiquetas de Flourish en el panel adjunto para filtrar categorías y consultar valores exactos.
+          </p>
+        </div>
+      </div>
+
+      <!-- Columna Visual Sticky (Flourish Placeholder 2) -->
+      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <span class="text-xs font-display font-bold uppercase tracking-wider text-cowboys-navy">
+              Visualización Interactiva · Flourish (Pieza 2)
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-cowboys-royal/10 text-cowboys-royal font-semibold">
+              Interactivo
+            </span>
+          </div>
+
+          <!-- Embed oficial de Flourish (Placeholder 2: visualisation/28524837) -->
+          <div class="flourish-container rounded-2xl overflow-hidden bg-slate-50">
+            <div class="flourish-embed flourish-chart" data-src="visualisation/28524837">
+              <script src="https://public.flourish.studio/resources/embed.js"></script>
+              <noscript>
+                <img src="https://public.flourish.studio/visualisation/28524837/thumbnail" width="100%" alt="Visualización Flourish Pieza 2" />
+              </noscript>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PIEZA 3: VISUALIZACIÓN EN FLOURISH (Placeholder 1 - Embebido nativo)  -->
+  <!-- ===================================================================== -->
+  <section id="pieza-3" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
+    <div class="mb-10 max-w-3xl">
+      <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
+        Pieza 3 · Radiografía por Temporada
+      </span>
+      <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
+        Comparativa de rendimiento y volumen aéreo
+      </h2>
+      <p class="text-slate-600 mt-3 text-base sm:text-lg">
+        Una segunda perspectiva visual en Flourish para analizar cómo ha cambiado el juego aéreo de Dallas y el peso del receptor principal.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Columna Narrativa (Scroll Steps) -->
+      <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
+        <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="3" data-step="0">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Lectura 1 · Evolución de la NFL
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            De ofensivas terrestres a ataques verticales
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Mientras que en los años setenta y noventa el juego terrestre abría espacios para jugadas explosivas, en la era moderna el volumen de pases por partido elevó exponencialmente las recepciones totales.
+          </p>
+        </div>
+
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="3" data-step="1">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Lectura 2 · CeeDee Lamb y el techo histórico
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            El nuevo estándar de productividad
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            La producción reciente confirma que la vigencia del #88 no vive únicamente de la nostalgia, sino que sigue marcando el ritmo ofensivo de Dallas en la actualidad.
+          </p>
+        </div>
+      </div>
+
+      <!-- Columna Visual Sticky (Flourish Placeholder 1) -->
+      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <span class="text-xs font-display font-bold uppercase tracking-wider text-cowboys-navy">
+              Visualización Interactiva · Flourish (Pieza 3)
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-cowboys-royal/10 text-cowboys-royal font-semibold">
+              Interactivo
+            </span>
+          </div>
+
+          <!-- Embed oficial de Flourish (Placeholder 1: visualisation/30290353) -->
+          <div class="flourish-container rounded-2xl overflow-hidden bg-slate-50">
+            <div class="flourish-embed flourish-chart" data-src="visualisation/30290353">
+              <script src="https://public.flourish.studio/resources/embed.js"></script>
+              <noscript>
+                <img src="https://public.flourish.studio/visualisation/30290353/thumbnail" width="100%" alt="Visualización Flourish Pieza 3" />
+              </noscript>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PIEZA 4: GRÁFICAS MARISCAL - TOP 5 DUPLAS (Scrollytelling + D3.js)    -->
+  <!-- ===================================================================== -->
+  <section id="pieza-4" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
+    <div class="mb-10 max-w-3xl">
+      <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
+        Pieza 4 · Química en el emparrillado
+      </span>
+      <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
+        Los mariscales de campo detrás del mito del #88
+      </h2>
+      <p class="text-slate-600 mt-3 text-base sm:text-lg">
+        Ningún receptor escribe su historia en solitario. Analizamos el <strong>Top 5 de duplas (QB + #88)</strong> más exitosas de los Dallas Cowboys, ordenadas principalmente por <strong>Touchdowns en conjunto</strong>.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Columna Narrativa (Scroll Steps) -->
+      <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
+        <!-- Paso 4.1 -->
+        <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="4" data-step="all">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 1 de 3 · Ranking por Touchdowns
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Las cinco conexiones más letales en zona de anotación
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Al cruzar los registros de mariscales y receptores del #88, cinco duplas concentran la enorme mayoría de anotaciones aéreas en la historia del dorsal.
+          </p>
+        </div>
+
+        <!-- Paso 4.2 -->
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="4" data-step="top2">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 2 de 3 · Duelo en la cima
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Romo–Bryant (55 TDs) vs. Aikman–Irvin (53 TDs)
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <strong>Tony Romo y Dez Bryant</strong> lideran la tabla histórica en touchdowns combinados con <strong>55 anotaciones</strong> en apenas siete campañas juntos, superando por dos anotaciones a la dinastía de <strong>Troy Aikman y Michael Irvin</strong> (53 TDs y más de 10,000 yardas).
+          </p>
+        </div>
+
+        <!-- Paso 4.3 -->
+        <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="4" data-step="eras">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
+            Paso 3 de 3 · Del “Hail Mary” a la era actual
+          </span>
+          <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
+            Staubach–Pearson y Prescott–Lamb
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <strong>Roger Staubach y Drew Pearson</strong> (35 TDs) inauguraron la mística con jugadas legendarias en los años 70, mientras <strong>Dak Prescott y CeeDee Lamb</strong> (30 TDs) escalan aceleradamente en el ranking contemporáneo.
+          </p>
+        </div>
+      </div>
+
+      <!-- Columna Visual Sticky (D3.js Gráfica Comparativa de Duplas) -->
+      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
+          <!-- Cabecera con selector de métrica -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cowboys-silver block">
+                Dataset: Resumen_qb · Top 5 Duplas (QB + #88)
+              </span>
+              <h4 id="p4-chart-title" class="font-display font-extrabold text-sm sm:text-base text-cowboys-navy">
+                Ranking por Touchdowns en conjunto (Métrica principal)
+              </h4>
+            </div>
+
+            <!-- Botones para alternar métrica de ordenamiento -->
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="Ordenar duplas por métrica">
+              <button type="button" data-metric="tds" class="p4-metric-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cowboys-royal text-white shadow-sm transition">
+                Touchdowns
+              </button>
+              <button type="button" data-metric="yards" class="p4-metric-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Yardas
+              </button>
+              <button type="button" data-metric="receptions" class="p4-metric-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                Recepciones
+              </button>
+            </div>
+          </div>
+
+          <!-- Contenedor SVG D3 para el gráfico de barras horizontales -->
+          <div id="d3-qb-chart" class="w-full"></div>
+
+          <!-- Nota al pie de la gráfica -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Datos de temporada regular · Dallas Cowboys</span>
+            <span>Pasa el cursor sobre cada barra para ver el desglose</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECCIÓN DE CIERRE: 3 BLOQUES DEL GUION ORIGINAL                       -->
+  <!-- ===================================================================== -->
+  <footer class="py-16 sm:py-24 px-5 sm:px-8 bg-cowboys-navy text-white">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-12">
+        <span class="text-xs font-display font-extrabold uppercase tracking-widest text-sky-400">
+          Reflexión Final · Cierre del Reportaje
+        </span>
+        <h2 class="font-display font-black text-3xl sm:text-4xl mt-2">
+          Conclusiones y aprendizajes del análisis
+        </h2>
+        <p class="text-slate-300 mt-3 text-base">
+          Espacio reservado para las reflexiones finales del equipo sobre los hallazgos de datos y la metodología empleada.
+        </p>
+      </div>
+
+      <!-- 3 Bloques del guion confirmado (Punto 11) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Bloque 1 -->
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-cowboys-royal text-white font-display font-bold text-xs mb-4">
+              01 · Hallazgos
+            </span>
+            <h3 class="font-display font-bold text-lg text-white mb-3">
+              Qué respondimos
+            </h3>
+            <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
+              [TEXTO PENDIENTE: Sintetizar aquí cómo los datos de touchdowns, yardas y duplas con mariscales demuestran que el legado del #88 se sostiene en cuatro grandes eras consecutivas.]
+            </p>
+          </div>
+        </div>
+
+        <!-- Bloque 2 -->
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-cowboys-royal text-white font-display font-bold text-xs mb-4">
+              02 · Futuras preguntas
+            </span>
+            <h3 class="font-display font-bold text-lg text-white mb-3">
+              Qué quedó abierto
+            </h3>
+            <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
+              [TEXTO PENDIENTE: Señalar posibles extensiones del análisis, como el impacto específico en playoffs, eficiencia por target o comparación frente a otros dorsales míticos de la NFL.]
+            </p>
+          </div>
+        </div>
+
+        <!-- Bloque 3 -->
+        <div class="bg-white/5 border border-white/15 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-cowboys-royal text-white font-display font-bold text-xs mb-4">
+              03 · Metodología
+            </span>
+            <h3 class="font-display font-bold text-lg text-white mb-3">
+              Cómo usaríamos este proceso en otras materias o en nuestro trabajo
+            </h3>
+            <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
+              [TEXTO PENDIENTE: Reflexionar sobre la combinación de limpieza de datos en Python/Colab, narrativa visual y scrollytelling interactivo aplicable a periodismo, negocios o investigación.]
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Créditos inferiores -->
+      <div class="mt-14 pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="font-display font-bold text-white tracking-wide">
+          EL LEGADO DEL #88 · DALLAS COWBOYS
+        </div>
+        <div>
+          Desarrollado con D3.js, Flourish &amp; Scrollytelling Editorial
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE DATOS, VISUALIZACIONES D3.JS Y SCROLLYTELLING              -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 1. DATASETS PROCESADOS (Equivalentes a Resumen_88.csv y Resumen_qb.csv)
+     * Se incluyen embebidos para funcionamiento inmediato y autónomo sin errores de carga.
+     */
+    const resumen88Data = [
+      {
+        id: 'doran',
+        jugador: 'Jim Doran',
+        posicion: 'E / WR',
+        anios: '1960–1961',
+        temporadas: 2,
+        juegos: 23,
+        recepciones: 36,
+        yardas: 554,
+        tds: 3,
+        superBowls: 0,
+        hof: false,
+        era: 'early',
+        nota: 'Primer receptor en portar el #88 tras la fundación de la franquicia en 1960.'
+      },
+      {
+        id: 'davis',
+        jugador: 'Sonny Davis',
+        posicion: 'TE / LB',
+        anios: '1961',
+        temporadas: 1,
+        juegos: 14,
+        recepciones: 14,
+        yardas: 169,
+        tds: 1,
+        superBowls: 0,
+        hof: false,
+        era: 'early',
+        nota: 'Aportó versatilidad en ambos lados del balón en la segunda campaña del equipo.'
+      },
+      {
+        id: 'sellers',
+        jugador: 'Ron Sellers',
+        posicion: 'WR',
+        anios: '1972',
+        temporadas: 1,
+        juegos: 14,
+        recepciones: 31,
+        yardas: 653,
+        tds: 2,
+        superBowls: 0,
+        hof: false,
+        era: 'early',
+        nota: 'Promedió más de 21 yardas por recepción en su única temporada en Dallas.'
+      },
+      {
+        id: 'pearson',
+        jugador: 'Drew Pearson',
+        posicion: 'WR',
+        anios: '1973–1983',
+        temporadas: 11,
+        juegos: 156,
+        recepciones: 489,
+        yardas: 7822,
+        tds: 48,
+        superBowls: 1,
+        hof: true,
+        era: 'legends',
+        nota: 'El "Original 88". Campeón del Super Bowl XII y miembro del Salón de la Fama.'
+      },
+      {
+        id: 'irvin',
+        jugador: 'Michael Irvin',
+        posicion: 'WR',
+        anios: '1988–1999',
+        temporadas: 12,
+        juegos: 159,
+        recepciones: 750,
+        yardas: 11904,
+        tds: 65,
+        superBowls: 3,
+        hof: true,
+        era: 'legends',
+        nota: '3x Campeón de Super Bowl ("The Playmaker"). Récord de yardas del #88.'
+      },
+      {
+        id: 'harris',
+        jugador: 'Jackie Harris',
+        posicion: 'TE',
+        anios: '2000–2001',
+        temporadas: 2,
+        juegos: 32,
+        recepciones: 54,
+        yardas: 447,
+        tds: 7,
+        superBowls: 0,
+        hof: false,
+        era: 'transition',
+        nota: 'Ala cerrada confiable en zona roja durante la etapa de transición.'
+      },
+      {
+        id: 'abryant',
+        jugador: 'Antonio Bryant',
+        posicion: 'WR',
+        anios: '2002–2004',
+        temporadas: 3,
+        juegos: 37,
+        recepciones: 83,
+        yardas: 1284,
+        tds: 8,
+        superBowls: 0,
+        hof: false,
+        era: 'transition',
+        nota: 'Superó las 1,200 yardas acumuladas en sus primeras campañas.'
+      },
+      {
+        id: 'dbryant',
+        jugador: 'Dez Bryant',
+        posicion: 'WR',
+        anios: '2010–2017',
+        temporadas: 8,
+        juegos: 113,
+        recepciones: 531,
+        yardas: 7459,
+        tds: 73,
+        superBowls: 0,
+        hof: false,
+        era: 'modern',
+        nota: 'Líder histórico de la franquicia en recepciones de touchdown (73 TDs).'
+      },
+      {
+        id: 'lamb',
+        jugador: 'CeeDee Lamb',
+        posicion: 'WR',
+        anios: '2020–2024',
+        temporadas: 5,
+        juegos: 81,
+        recepciones: 496,
+        yardas: 6339,
+        tds: 38,
+        superBowls: 0,
+        hof: false,
+        era: 'modern',
+        nota: 'Récord histórico de los Cowboys en una campaña (135 rec y 1,749 yds en 2023).'
+      }
+    ];
+
+    const resumenQbData = [
+      {
+        id: 'romo-bryant',
+        dupla: 'Tony Romo + Dez Bryant',
+        qb: 'Tony Romo',
+        wr: 'Dez Bryant',
+        anios: '2010–2016',
+        tds: 55,
+        yardas: 5453,
+        recepciones: 388,
+        grupo: 'top2',
+        detalle: 'Dupla #1 en touchdowns combinados en la historia del dorsal #88.'
+      },
+      {
+        id: 'aikman-irvin',
+        dupla: 'Troy Aikman + Michael Irvin',
+        qb: 'Troy Aikman',
+        wr: 'Michael Irvin',
+        anios: '1989–1999',
+        tds: 53,
+        yardas: 10035,
+        recepciones: 630,
+        grupo: 'top2',
+        detalle: 'Ganadores de 3 Super Bowls; única dupla del #88 en superar las 10,000 yardas.'
+      },
+      {
+        id: 'staubach-pearson',
+        dupla: 'Roger Staubach + Drew Pearson',
+        qb: 'Roger Staubach',
+        wr: 'Drew Pearson',
+        anios: '1973–1979',
+        tds: 35,
+        yardas: 4782,
+        recepciones: 296,
+        grupo: 'eras',
+        detalle: 'Creadores de la jugada "Hail Mary" y campeones del Super Bowl XII.'
+      },
+      {
+        id: 'prescott-lamb',
+        dupla: 'Dak Prescott + CeeDee Lamb',
+        qb: 'Dak Prescott',
+        wr: 'CeeDee Lamb',
+        anios: '2020–2024',
+        tds: 30,
+        yardas: 5112,
+        recepciones: 396,
+        grupo: 'eras',
+        detalle: 'La sociedad aérea más explosiva de Dallas en la era moderna.'
+      },
+      {
+        id: 'white-pearson',
+        dupla: 'Danny White + Drew Pearson',
+        qb: 'Danny White',
+        wr: 'Drew Pearson',
+        anios: '1976–1983',
+        tds: 13,
+        yardas: 2980,
+        recepciones: 189,
+        grupo: 'other',
+        detalle: 'Mantuvieron a Dallas en tres finales consecutivas de la NFC.'
+      }
+    ];
+
+    // Estado global de las visualizaciones
+    const appState = {
+      p1Filter: 'all',
+      p1Highlight: 'all',
+      p4Metric: 'tds',
+      p4Highlight: 'all'
+    };
+
+    // Referencia al tooltip global
+    const tooltip = d3.select('#d3-tooltip');
+
+    function showTooltip(event, htmlContent) {
+      tooltip.html(htmlContent).classed('visible', true);
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      const padding = 14;
+      const tooltipNode = tooltip.node();
+      const rect = tooltipNode.getBoundingClientRect();
+      let left = event.clientX + padding;
+      let top = event.clientY + padding;
+
+      if (left + rect.width > window.innerWidth - 12) {
+        left = event.clientX - rect.width - padding;
+      }
+      if (top + rect.height > window.innerHeight - 12) {
+        top = event.clientY - rect.height - padding;
+      }
+
+      tooltip.style('left', `${Math.max(10, left)}px`).style('top', `${Math.max(10, top)}px`);
+    }
+
+    function hideTooltip() {
+      tooltip.classed('visible', false);
+    }
+
+    /**
+     * 2. PIEZA 1: RENDERIZADO DE TARJETAS INTERACTIVAS CON D3.JS
+     */
+    function renderPiece1Cards() {
+      const container = d3.select('#d3-cards-container');
+      container.html('');
+
+      // Escalas D3 para las barras comparativas internas
+      const maxTds = d3.max(resumen88Data, d => d.tds);
+      const maxYards = d3.max(resumen88Data, d => d.yardas);
+      const tdScale = d3.scaleLinear().domain([0, maxTds]).range([4, 100]);
+      const yardScale = d3.scaleLinear().domain([0, maxYards]).range([4, 100]);
+
+      // Filtrado según botones rápidos
+      let filtered = resumen88Data;
+      if (appState.p1Filter === 'legends') {
+        filtered = resumen88Data.filter(d => d.superBowls > 0 || d.hof);
+      } else if (appState.p1Filter === 'thousand') {
+        filtered = resumen88Data.filter(d => d.yardas >= 1000);
+      }
+
+      const cards = container
+        .selectAll('div.player-d3-card')
+        .data(filtered, d => d.id)
+        .enter()
+        .append('div')
+        .attr('class', d => {
+          // Determinar si la tarjeta debe destacarse según el paso actual del scroll
+          let isHighlighted = true;
+          if (appState.p1Highlight === 'legends') {
+            isHighlighted = d.era === 'legends';
+          } else if (appState.p1Highlight === 'modern') {
+            isHighlighted = d.era === 'modern';
+          }
+
+          return `player-d3-card cursor-pointer rounded-2xl p-3.5 border bg-white ${
+            isHighlighted
+              ? 'border-cowboys-royal/50 opacity-100 ring-1 ring-cowboys-royal/15'
+              : 'border-slate-200 opacity-35'
+          }`;
+        });
+
+      // Cabecera de cada tarjeta: Dorsal + Años + Insignias
+      const topRow = cards.append('div').attr('class', 'flex items-center justify-between gap-2 mb-2');
+
+      topRow
+        .append('span')
+        .attr('class', 'font-display font-black text-lg text-cowboys-royal leading-none')
+        .text('#88');
+
+      const badges = topRow.append('div').attr('class', 'flex items-center gap-1');
+
+      badges
+        .filter(d => d.superBowls > 0)
+        .append('span')
+        .attr('class', 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800')
+        .text(d => `${d.superBowls}x SB`);
+
+      badges
+        .filter(d => d.hof)
+        .append('span')
+        .attr('class', 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-cowboys-navy text-white')
+        .text('HOF');
+
+      badges
+        .append('span')
+        .attr('class', 'text-[10px] font-semibold text-slate-500')
+        .text(d => d.anios);
+
+      // Nombre y posición del jugador
+      cards
+        .append('div')
+        .attr('class', 'font-display font-extrabold text-sm text-cowboys-navy truncate')
+        .text(d => d.jugador);
+
+      cards
+        .append('div')
+        .attr('class', 'text-[11px] text-slate-500 mb-3')
+        .text(d => `${d.posicion} · ${d.temporadas} ${d.temporadas === 1 ? 'temp.' : 'temps.'}`);
+
+      // Barra 1: Touchdowns (Métrica principal)
+      const tdGroup = cards.append('div').attr('class', 'mb-2');
+      const tdLabel = tdGroup.append('div').attr('class', 'flex justify-between text-[11px] font-semibold mb-1');
+      tdLabel.append('span').attr('class', 'text-cowboys-royal').text('TDs');
+      tdLabel.append('span').attr('class', 'font-display font-bold text-cowboys-navy').text(d => d.tds);
+
+      tdGroup
+        .append('div')
+        .attr('class', 'w-full h-2 bg-slate-100 rounded-full overflow-hidden')
+        .append('div')
+        .attr('class', 'h-full bg-cowboys-royal rounded-full transition-all duration-500')
+        .style('width', d => `${tdScale(d.tds)}%`);
+
+      // Barra 2: Yardas totales
+      const yardGroup = cards.append('div');
+      const yardLabel = yardGroup.append('div').attr('class', 'flex justify-between text-[11px] text-slate-500 mb-1');
+      yardLabel.append('span').text('Yardas');
+      yardLabel.append('span').attr('class', 'font-semibold text-slate-700').text(d => d.yardas.toLocaleString('es-MX'));
+
+      yardGroup
+        .append('div')
+        .attr('class', 'w-full h-1.5 bg-slate-100 rounded-full overflow-hidden')
+        .append('div')
+        .attr('class', 'h-full bg-cowboys-silver rounded-full transition-all duration-500')
+        .style('width', d => `${yardScale(d.yardas)}%`);
+
+      // Eventos de Tooltip (Mouse y Touch)
+      cards
+        .on('mouseenter', function (event, d) {
+          const html = `
+            <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-2 mb-2">
+              <span class="font-display font-black text-sm text-white">${d.jugador}</span>
+              <span class="px-2 py-0.5 rounded bg-cowboys-royal text-white font-bold text-[11px]">#88</span>
+            </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-slate-200 mb-2">
+              <div><span class="text-slate-400">Etapa:</span> <strong>${d.anios}</strong></div>
+              <div><span class="text-slate-400">Juegos:</span> <strong>${d.juegos}</strong></div>
+              <div><span class="text-slate-400">Recepciones:</span> <strong>${d.recepciones}</strong></div>
+              <div><span class="text-slate-400">Yardas:</span> <strong>${d.yardas.toLocaleString('es-MX')}</strong></div>
+              <div class="col-span-2 text-sky-300 font-semibold">Touchdowns (TDs): ${d.tds}</div>
+            </div>
+            <p class="text-[11px] text-slate-300 italic">${d.nota}</p>
+          `;
+          showTooltip(event, html);
+        })
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', hideTooltip)
+        .on('click', function (event, d) {
+          const html = `
+            <div class="font-display font-black text-sm text-white mb-1">${d.jugador} (${d.anios})</div>
+            <div class="text-sky-300 font-bold mb-1">${d.tds} TDs · ${d.yardas.toLocaleString('es-MX')} yds · ${d.recepciones} rec</div>
+            <p class="text-[11px] text-slate-300">${d.nota}</p>
+          `;
+          showTooltip(event, html);
+        });
+    }
+
+    /**
+     * 3. PIEZA 4: GRÁFICA DE BARRAS HORIZONTALES EN D3.JS (TOP 5 DUPLAS QB + #88)
+     */
+    function renderPiece4Chart() {
+      const container = d3.select('#d3-qb-chart');
+      container.html('');
+
+      const containerWidth = container.node().getBoundingClientRect().width || 560;
+      const isMobile = containerWidth < 500;
+
+      const margin = {
+        top: 16,
+        right: isMobile ? 54 : 74,
+        bottom: 24,
+        left: isMobile ? 10 : 14
+      };
+
+      const barHeight = 56;
+      const gap = 16;
+      const sortedData = [...resumenQbData].sort((a, b) => b[appState.p4Metric] - a[appState.p4Metric]);
+
+      const height = sortedData.length * (barHeight + gap) + margin.top + margin.bottom;
+      const width = containerWidth;
+      const innerWidth = width - margin.left - margin.right;
+
+      const svg = container
+        .append('svg')
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('class', 'w-full h-auto overflow-visible');
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
+
+      const maxVal = d3.max(sortedData, d => d[appState.p4Metric]);
+      const xScale = d3.scaleLinear().domain([0, maxVal * 1.12]).range([0, innerWidth]);
+
+      const metricLabels = {
+        tds: 'TDs',
+        yardas: 'yds',
+        receptions: 'rec'
+      };
+
+      // Filas de cada dupla
+      const rows = g
+        .selectAll('g.dupla-row')
+        .data(sortedData, d => d.id)
+        .enter()
+        .append('g')
+        .attr('class', 'dupla-row cursor-pointer')
+        .attr('transform', (d, i) => `translate(0, ${i * (barHeight + gap)})`)
+        .style('opacity', d => {
+          if (appState.p4Highlight === 'top2') {
+            return d.grupo === 'top2' ? 1 : 0.3;
+          }
+          if (appState.p4Highlight === 'eras') {
+            return d.grupo === 'eras' ? 1 : 0.3;
+          }
+          return 1;
+        })
+        .style('transition', 'opacity 0.35s ease');
+
+      // Etiqueta superior de la dupla (Nombre + Temporadas)
+      rows
+        .append('text')
+        .attr('x', 0)
+        .attr('y', 14)
+        .attr('font-family', 'Montserrat, sans-serif')
+        .attr('font-weight', '800')
+        .attr('font-size', isMobile ? '12px' : '13.5px')
+        .attr('fill', '#002244')
+        .text((d, i) => `#${i + 1} · ${d.dupla}`);
+
+      rows
+        .append('text')
+        .attr('x', innerWidth)
+        .attr('y', 14)
+        .attr('text-anchor', 'end')
+        .attr('font-size', '11px')
+        .attr('font-weight', '600')
+        .attr('fill', '#64748B')
+        .text(d => d.anios);
+
+      // Fondo de la barra
+      rows
+        .append('rect')
+        .attr('x', 0)
+        .attr('y', 22)
+        .attr('width', innerWidth)
+        .attr('height', 26)
+        .attr('rx', 8)
+        .attr('fill', '#F1F5F9');
+
+      // Barra de progreso principal
+      rows
+        .append('rect')
+        .attr('x', 0)
+        .attr('y', 22)
+        .attr('height', 26)
+        .attr('rx', 8)
+        .attr('fill', (d, i) => (i === 0 ? '#0033A0' : i === 1 ? '#002244' : '#475569'))
+        .attr('width', 0)
+        .transition()
+        .duration(650)
+        .ease(d3.easeCubicOut)
+        .attr('width', d => Math.max(12, xScale(d[appState.p4Metric])));
+
+      // Valor numérico al final de la barra
+      rows
+        .append('text')
+        .attr('x', d => Math.max(12, xScale(d[appState.p4Metric])) + 8)
+        .attr('y', 39)
+        .attr('font-family', 'Montserrat, sans-serif')
+        .attr('font-weight', '800')
+        .attr('font-size', isMobile ? '12px' : '13px')
+        .attr('fill', '#002244')
+        .text(d => `${d[appState.p4Metric].toLocaleString('es-MX')} ${metricLabels[appState.p4Metric]}`);
+
+      // Tooltip interactivo para cada dupla
+      rows
+        .on('mouseenter', function (event, d) {
+          const avgYards = (d.yardas / d.recepciones).toFixed(1);
+          const html = `
+            <div class="border-b border-white/15 pb-2 mb-2">
+              <div class="font-display font-black text-sm text-white">${d.dupla}</div>
+              <div class="text-[11px] text-sky-300 font-semibold">Temporadas juntos: ${d.anios}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-slate-200 mb-2">
+              <div><span class="text-slate-400">Touchdowns:</span> <strong class="text-sky-300">${d.tds} TDs</strong></div>
+              <div><span class="text-slate-400">Yardas:</span> <strong>${d.yardas.toLocaleString('es-MX')}</strong></div>
+              <div><span class="text-slate-400">Recepciones:</span> <strong>${d.recepciones}</strong></div>
+              <div><span class="text-slate-400">Promedio:</span> <strong>${avgYards} yds/rec</strong></div>
+            </div>
+            <p class="text-[11px] text-slate-300 italic">${d.detalle}</p>
+          `;
+          showTooltip(event, html);
+        })
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', hideTooltip);
+    }
+
+    /**
+     * 4. CONFIGURACIÓN DE EVENTOS INTERACTIVOS (Filtros, Ordenamiento y Scroll)
+     */
+    function initInteractiveControls() {
+      // Botones de filtro en Pieza 1
+      const p1Buttons = document.querySelectorAll('.p1-filter-btn');
+      const p1Subtitle = document.getElementById('p1-chart-subtitle');
+      const filterTitles = {
+        all: 'Mostrando: Todos los jugadores históricos (#88)',
+        legends: 'Filtro activo: Campeones de Super Bowl & Salón de la Fama',
+        thousand: 'Filtro activo: Receptores con +1,000 yardas en Dallas'
+      };
+
+      p1Buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          appState.p1Filter = filter;
+          appState.p1Highlight = 'all'; // Resetear highlight del scroll al filtrar manualmente
+
+          p1Buttons.forEach(b => {
+            b.classList.remove('bg-cowboys-royal', 'text-white', 'shadow-sm');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          });
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          btn.classList.add('bg-cowboys-royal', 'text-white', 'shadow-sm');
+
+          if (p1Subtitle) p1Subtitle.textContent = filterTitles[filter];
+          renderPiece1Cards();
+        });
+      });
+
+      // Botones de métrica en Pieza 4
+      const p4Buttons = document.querySelectorAll('.p4-metric-btn');
+      const p4Title = document.getElementById('p4-chart-title');
+      const metricTitles = {
+        tds: 'Ranking por Touchdowns en conjunto (Métrica principal)',
+        yards: 'Ranking por Yardas totales acumuladas en conjunto',
+        receptions: 'Ranking por Recepciones completadas en conjunto'
+      };
+
+      p4Buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const metric = btn.dataset.metric;
+          appState.p4Metric = metric;
+
+          p4Buttons.forEach(b => {
+            b.classList.remove('bg-cowboys-royal', 'text-white', 'shadow-sm');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          });
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          btn.classList.add('bg-cowboys-royal', 'text-white', 'shadow-sm');
+
+          if (p4Title) p4Title.textContent = metricTitles[metric];
+          renderPiece4Chart();
+        });
+      });
+    }
+
+    /**
+     * 5. MOTOR DE SCROLLYTELLING CON INTERSECTION OBSERVER
+     */
+    function initScrollytelling() {
+      const stepCards = document.querySelectorAll('.step-card');
+
+      const observerOptions = {
+        root: null,
+        rootMargin: '-28% 0px -42% 0px',
+        threshold: 0.15
+      };
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+
+          const card = entry.target;
+          const piece = card.dataset.piece;
+          const step = card.dataset.step;
+
+          // Activar visualmente solo la tarjeta actual de esa pieza
+          document.querySelectorAll(`.step-card[data-piece="${piece}"]`).forEach(c => {
+            c.classList.remove('is-active');
+          });
+          card.classList.add('is-active');
+
+          // Actualizar estado visual de Pieza 1 (D3 Tarjetas)
+          if (piece === '1') {
+            appState.p1Highlight = step;
+            renderPiece1Cards();
+          }
+
+          // Actualizar estado visual de Pieza 4 (D3 Barras QBs)
+          if (piece === '4') {
+            appState.p4Highlight = step;
+            renderPiece4Chart();
+          }
+        });
+      }, observerOptions);
+
+      stepCards.forEach(card => observer.observe(card));
+    }
+
+    /**
+     * 6. BARRA DE PROGRESO DE LECTURA Y REDIMENSIONAMIENTO RESPONSIVO
+     */
+    function initScrollProgressAndResize() {
+      const progressBar = document.getElementById('reading-progress');
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = `${pct}%`;
+        },
+        { passive: true }
+      );
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          renderPiece4Chart();
+        }, 180);
+      });
+    }
+
+    // Inicialización completa al cargar el DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPiece1Cards();
+      renderPiece4Chart();
+      initInteractiveControls();
+      initScrollytelling();
+      initScrollProgressAndResize();
+    });
+  </script>
+</body>
+</html>
