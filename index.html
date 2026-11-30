@@ -40,6 +40,13 @@
   </script>
 
   <style>
+    #presentacion-cowboys-tab {
+      position: fixed;
+      top: 1rem;
+      right: 1.5rem;
+      z-index: 80;
+    }
+
     /* Estilos base editoriales inspirados en The Pudding y la referencia visual */
     body {
       background-color: #FFFFFF;
@@ -98,6 +105,10 @@
         flex-direction: column;
         justify-content: center;
       }
+
+      .sticky-graphic-wrapper.piece-3-graphic {
+        height: auto;
+      }
     }
 
     /* Tooltip flotante personalizado para D3 */
@@ -140,6 +151,14 @@
   </style>
 </head>
 <body class="antialiased selection:bg-cowboys-royal selection:text-white">
+
+  <a
+    id="presentacion-cowboys-tab"
+    href="presentacion-cowboys.html"
+    class="inline-flex items-center rounded-full border border-cowboys-royal/20 bg-white/95 px-4 py-2 font-display text-xs font-extrabold uppercase tracking-wider text-cowboys-navy shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-cowboys-royal hover:text-cowboys-royal"
+  >
+    Pesentacion Cowboys
+  </a>
 
   <!-- Barra de progreso de lectura -->
   <div id="reading-progress" aria-hidden="true"></div>
@@ -446,13 +465,16 @@
             </span>
           </div>
 
-          <!-- Embed oficial de Flourish (Placeholder 2: visualisation/28524837) -->
+          <!-- Embed oficial de Flourish (visualisation/31094602) -->
           <div class="flourish-container rounded-2xl overflow-hidden bg-slate-50">
-            <div class="flourish-embed flourish-chart" data-src="visualisation/28524837">
+            <div class="flourish-embed flourish-hierarchy" data-src="visualisation/31094602">
               <script src="https://public.flourish.studio/resources/embed.js"></script>
               <noscript>
-                <img src="https://public.flourish.studio/visualisation/28524837/thumbnail" width="100%" alt="Visualización Flourish Pieza 2" />
+                <img src="https://public.flourish.studio/visualisation/31094602/thumbnail" width="100%" alt="hierarchy visualization" />
               </noscript>
+            </div>
+            <div class="flourish-fallback" data-for="visualisation/31094602">
+              <a href="https://public.flourish.studio/visualisation/31094602/visualisation.json?ref=embed-script">https://public.flourish.studio/visualisation/31094602/visualisation.json?ref=embed-script</a>
             </div>
           </div>
         </div>
@@ -505,7 +527,7 @@
       </div>
 
       <!-- Columna Visual Sticky (Flourish Placeholder 1) -->
-      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+      <div class="lg:col-span-7 sticky-graphic-wrapper piece-3-graphic order-1 lg:order-2">
         <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <span class="text-xs font-display font-bold uppercase tracking-wider text-cowboys-navy">
@@ -516,13 +538,30 @@
             </span>
           </div>
 
-          <!-- Embed oficial de Flourish (Placeholder 1: visualisation/30290353) -->
-          <div class="flourish-container rounded-2xl overflow-hidden bg-slate-50">
-            <div class="flourish-embed flourish-chart" data-src="visualisation/30290353">
-              <script src="https://public.flourish.studio/resources/embed.js"></script>
-              <noscript>
-                <img src="https://public.flourish.studio/visualisation/30290353/thumbnail" width="100%" alt="Visualización Flourish Pieza 3" />
-              </noscript>
+          <!-- Embeds oficiales de Flourish (Pieza 3) -->
+          <div class="space-y-4">
+            <div class="rounded-2xl overflow-hidden bg-slate-50">
+              <div class="flourish-embed flourish-scatter" data-src="visualisation/31095125">
+                <script src="https://public.flourish.studio/resources/embed.js"></script>
+                <noscript>
+                  <img src="https://public.flourish.studio/visualisation/31095125/thumbnail" width="100%" alt="scatter visualization" />
+                </noscript>
+              </div>
+              <div class="flourish-fallback" data-for="visualisation/31095125">
+                <a href="https://public.flourish.studio/visualisation/31095125/visualisation.json?ref=embed-script">https://public.flourish.studio/visualisation/31095125/visualisation.json?ref=embed-script</a>
+              </div>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden bg-slate-50">
+              <div class="flourish-embed flourish-scatter" data-src="visualisation/31095046">
+                <script src="https://public.flourish.studio/resources/embed.js"></script>
+                <noscript>
+                  <img src="https://public.flourish.studio/visualisation/31095046/thumbnail" width="100%" alt="scatter visualization" />
+                </noscript>
+              </div>
+              <div class="flourish-fallback" data-for="visualisation/31095046">
+                <a href="https://public.flourish.studio/visualisation/31095046/visualisation.json?ref=embed-script">https://public.flourish.studio/visualisation/31095046/visualisation.json?ref=embed-script</a>
+              </div>
             </div>
           </div>
         </div>
