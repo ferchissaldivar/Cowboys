@@ -47,6 +47,24 @@
       z-index: 80;
     }
 
+    #presentacion-cowboys {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #002244;
+    }
+
+    #presentacion-cowboys[hidden] {
+      display: none;
+    }
+
+    #presentacion-cowboys iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     /* Estilos base editoriales inspirados en The Pudding y la referencia visual */
     body {
       background-color: #FFFFFF;
@@ -152,13 +170,31 @@
 </head>
 <body class="antialiased selection:bg-cowboys-royal selection:text-white">
 
-  <a
+  <button
     id="presentacion-cowboys-tab"
-    href="presentacion-cowboys.html"
+    type="button"
+    aria-controls="presentacion-cowboys"
+    aria-expanded="false"
     class="inline-flex items-center rounded-full border border-cowboys-royal/20 bg-white/95 px-4 py-2 font-display text-xs font-extrabold uppercase tracking-wider text-cowboys-navy shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-cowboys-royal hover:text-cowboys-royal"
   >
     Pesentacion Cowboys
-  </a>
+  </button>
+
+  <section id="presentacion-cowboys" aria-label="Presentación Cowboys" hidden>
+    <button
+      id="cerrar-presentacion-cowboys"
+      type="button"
+      class="absolute right-4 top-4 z-10 rounded-full border border-white/30 bg-cowboys-navy/90 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-cowboys-royal"
+    >
+      Volver
+    </button>
+    <iframe
+      src="https://www.canva.com/design/DAHaFQiIoW0/fCWjdI_qL9B8kPptlkc8Pg/view?embed"
+      title="Presentación Cowboys"
+      allow="fullscreen"
+      allowfullscreen
+    ></iframe>
+  </section>
 
   <!-- Barra de progreso de lectura -->
   <div id="reading-progress" aria-hidden="true"></div>
@@ -1403,6 +1439,31 @@
 
     // Inicialización completa al cargar el DOM
     document.addEventListener('DOMContentLoaded', () => {
+      const presentationButton = document.getElementById('presentacion-cowboys-tab');
+      const presentationOverlay = document.getElementById('presentacion-cowboys');
+      const closePresentationButton = document.getElementById('cerrar-presentacion-cowboys');
+
+      const closePresentation = () => {
+        presentationOverlay.hidden = true;
+        presentationButton.setAttribute('aria-expanded', 'false');
+        presentationButton.focus();
+        document.body.style.overflow = '';
+      };
+
+      presentationButton.addEventListener('click', () => {
+        presentationOverlay.hidden = false;
+        presentationButton.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      });
+
+      closePresentationButton.addEventListener('click', closePresentation);
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !presentationOverlay.hidden) {
+          closePresentation();
+        }
+      });
+
       renderPiece1Cards();
       renderPiece4Chart();
       initInteractiveControls();
