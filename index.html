@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>El Legado del #88 | Dallas Cowboys Scrollytelling</title>
 
-  <!-- Tailwind CSS para diseño responsivo y utilidades de layout -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind servido localmente para que el diseño no dependa de una CDN -->
+  <script src="assets/tailwind.js"></script>
 
   <!-- Google Fonts: Montserrat (Display deportivo como la referencia) + Inter (Lectura editorial) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,6 +45,79 @@
       top: 1rem;
       right: 1.5rem;
       z-index: 80;
+    }
+
+    @media (max-width: 640px) {
+      #presentacion-cowboys-tab {
+        top: 0.75rem;
+        right: 0.75rem;
+        max-width: calc(100vw - 1.5rem);
+        white-space: nowrap;
+      }
+
+      header > div:last-child {
+        padding-top: 5.25rem;
+      }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1399px) {
+      .laptop-hero {
+        height: 100vh;
+        min-height: 680px;
+        max-height: 768px;
+      }
+
+      .laptop-hero-inner {
+        height: 100%;
+        max-width: 1280px;
+        display: flex;
+        align-items: center;
+        padding: 1.25rem 2.5rem;
+      }
+
+      .laptop-hero-inner > .grid {
+        width: 100%;
+        height: auto;
+        grid-template-columns: minmax(420px, 46%) minmax(520px, 54%) !important;
+        grid-template-rows: auto !important;
+        column-gap: 1.5rem !important;
+        row-gap: 0 !important;
+      }
+
+      .laptop-hero-media {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 !important;
+        min-height: 560px;
+      }
+
+      .laptop-hero-image {
+        width: 100%;
+        max-width: 540px;
+        max-height: 560px;
+      }
+
+      .laptop-hero-copy {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 !important;
+        max-width: 620px;
+        padding-right: 0;
+      }
+
+      .laptop-hero-title {
+        max-width: 34rem;
+        font-size: 2.15rem;
+        line-height: 1.06;
+        margin-bottom: 0.875rem;
+      }
+
+      .laptop-hero-copy > p {
+        max-width: 35rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .laptop-hero-stats {
+        margin-bottom: 1.25rem;
+      }
     }
 
     #presentacion-cowboys {
@@ -127,6 +200,13 @@
       .sticky-graphic-wrapper.piece-3-graphic {
         height: auto;
       }
+
+      .sticky-graphic-wrapper.piece-2-graphic {
+        position: relative;
+        top: auto;
+        height: auto;
+        display: block;
+      }
     }
 
     /* Tooltip flotante personalizado para D3 */
@@ -177,7 +257,7 @@
     aria-expanded="false"
     class="inline-flex items-center rounded-full border border-cowboys-royal/20 bg-white/95 px-4 py-2 font-display text-xs font-extrabold uppercase tracking-wider text-cowboys-navy shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-cowboys-royal hover:text-cowboys-royal"
   >
-    Pesentacion Cowboys
+    Presentación Cowboys
   </button>
 
   <section id="presentacion-cowboys" aria-label="Presentación Cowboys" hidden>
@@ -205,26 +285,26 @@
   <!-- ===================================================================== -->
   <!-- SECCIÓN 0: PORTADA EDITORIAL (Estilo referencia deportiva adjunta)    -->
   <!-- ===================================================================== -->
-  <header class="relative min-h-screen w-full bg-white overflow-hidden border-b border-slate-200 flex items-center">
+  <header class="laptop-hero relative min-h-screen w-full bg-white overflow-hidden border-b border-slate-200 flex items-center">
     <!-- Marca de agua tipográfica vertical derecha (idéntica a la referencia) -->
     <div aria-hidden="true" class="vertical-watermark hidden sm:block absolute right-1 md:right-3 top-0 bottom-0 font-display font-black text-[5.5rem] md:text-[7.5rem] lg:text-[9rem] tracking-tighter text-slate-200/85 leading-none z-0">
       COWBOYS 88
     </div>
 
-    <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 py-12 lg:py-8">
+    <div class="laptop-hero-inner relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 py-12 lg:py-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
 
         <!-- Columna Izquierda: Composición gráfica en doble capa (Jugador #88 + Silueta fantasma) -->
-        <div class="lg:col-span-6 relative flex justify-center items-center min-h-[340px] sm:min-h-[440px] lg:min-h-[560px]">
+        <div class="laptop-hero-media lg:col-span-6 relative flex justify-center items-center min-h-[340px] sm:min-h-[440px] lg:min-h-[560px]">
           <img
             src="assets/img/Ceedelamd.png"
             alt="CeeDee Lamb con el uniforme de los Dallas Cowboys"
-            class="w-full max-w-[640px] h-auto object-contain"
+            class="laptop-hero-image w-full max-w-[640px] h-auto object-contain"
           />
         </div>
 
         <!-- Columna Derecha: Tipografía de alto impacto + Título + 3 Cifras Destacadas -->
-        <div class="lg:col-span-6 relative z-10 pr-2 sm:pr-10 lg:pr-14">
+        <div class="laptop-hero-copy lg:col-span-6 relative z-10 pr-2 sm:pr-10 lg:pr-14">
           <!-- Etiqueta editorial superior -->
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cowboys-navy/5 border border-cowboys-navy/15 text-cowboys-navy text-xs font-semibold tracking-wider uppercase mb-4">
             <span class="w-2 h-2 rounded-full bg-cowboys-royal animate-pulse"></span>
@@ -242,7 +322,7 @@
           </div>
 
           <!-- Título principal confirmado -->
-          <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-[2.65rem] text-cowboys-navy leading-[1.12] tracking-tight mb-4">
+          <h1 class="laptop-hero-title font-display font-black text-3xl sm:text-4xl lg:text-[2.65rem] text-cowboys-navy leading-[1.12] tracking-tight mb-4">
             El Legado del #88: La historia detrás del dorsal más icónico de los Dallas Cowboys
           </h1>
 
@@ -252,7 +332,7 @@
           </p>
 
           <!-- 3 CIFRAS DESTACADAS (Confirmadas en punto 10) -->
-          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+          <div class="laptop-hero-stats grid grid-cols-3 gap-3 sm:gap-4 mb-8">
             <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-sm">
               <div class="font-display font-black text-2xl sm:text-3xl text-cowboys-royal tracking-tight">9</div>
               <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cowboys-navy mt-1">Receptores clave</div>
@@ -451,13 +531,13 @@
   <section id="pieza-2" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
     <div class="mb-10 max-w-3xl">
       <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
-        Pieza 2 · Evolución y Contexto Comparativo
+        Pieza 2 · Perfil y trayectoria del #88
       </span>
       <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
-        El impacto del #88 en la producción ofensiva
+        Quiénes llevaron el #88 y cómo les fue
       </h2>
       <p class="text-slate-600 mt-3 text-base sm:text-lg">
-        Explora directamente la gráfica interactiva para comparar el rendimiento del dorsal frente a otras referencias ofensivas del equipo.
+        La visualización organiza a los jugadores por resultado de postemporada, posición y nombre, y permite explorar sus temporadas, partidos, titularidades y mariscales principales.
       </p>
     </div>
 
@@ -466,31 +546,31 @@
       <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
         <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="2" data-step="0">
           <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
-            Lectura 1 · Tendencia general
+            Lectura 1 · Cómo se organiza
           </span>
           <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
-            Un pilar constante a lo largo de las décadas
+            Del resultado de postemporada al jugador
           </h3>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Al observar la evolución histórica, el dorsal #88 mantiene picos sostenidos de participación cada vez que la franquicia atraviesa etapas competitivas de postemporada.
+            A continuación, encontrarás un pequeño resumen de los jugadores que han portado el número #88 a lo largo de su trayectoria. Explora sus carreras, posiciones y estadísticas para descubrir datos sobre sus edades, victorias, derrotas y mucho más.
           </p>
         </div>
 
         <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="2" data-step="1">
           <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
-            Lectura 2 · Interactividad directa
+            Lectura 2 · Datos de cada temporada
           </span>
           <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
-            Explora los puntos clave en el gráfico
+            Victorias, derrotas y contexto de juego
           </h3>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Puedes interactuar libremente con los controles y etiquetas de Flourish en el panel adjunto para filtrar categorías y consultar valores exactos.
+            Al seleccionar o pasar el cursor sobre un jugador, consulta sus temporadas, edad, partidos jugados, titularidades y mariscal principal. El tamaño de los círculos representa las victorias y derrotas registradas.
           </p>
         </div>
       </div>
 
       <!-- Columna Visual Sticky (Flourish Placeholder 2) -->
-      <div class="lg:col-span-7 sticky-graphic-wrapper order-1 lg:order-2">
+      <div class="lg:col-span-7 sticky-graphic-wrapper piece-2-graphic order-1 lg:order-2">
         <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-lg">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <span class="text-xs font-display font-bold uppercase tracking-wider text-cowboys-navy">
@@ -524,13 +604,13 @@
   <section id="pieza-3" class="relative py-16 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-slate-200">
     <div class="mb-10 max-w-3xl">
       <span class="text-xs font-display font-extrabold uppercase tracking-widest text-cowboys-royal">
-        Pieza 3 · Radiografía por Temporada
+        Pieza 3 · Recepciones y touchdowns del #88
       </span>
       <h2 class="font-display font-black text-2xl sm:text-4xl text-cowboys-navy mt-2">
-        Comparativa de rendimiento y volumen aéreo
+        Cómo evolucionó la producción aérea de Dallas
       </h2>
       <p class="text-slate-600 mt-3 text-base sm:text-lg">
-        Una segunda perspectiva visual en Flourish para analizar cómo ha cambiado el juego aéreo de Dallas y el peso del receptor principal.
+        Estos gráficos relacionan las recepciones con los touchdowns de cada temporada de los jugadores #88: el primero permite comparar su producción y el segundo muestra cómo cambia año a año.
       </p>
     </div>
 
@@ -539,25 +619,25 @@
       <div class="lg:col-span-5 space-y-64 sm:space-y-80 py-6 lg:py-16 order-2 lg:order-1">
         <div class="step-card is-active bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="3" data-step="0">
           <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
-            Lectura 1 · Evolución de la NFL
+            Lectura 1 · Comparar temporadas
           </span>
           <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
-            De ofensivas terrestres a ataques verticales
+            Recepciones y touchdowns en cada temporada
           </h3>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Mientras que en los años setenta y noventa el juego terrestre abría espacios para jugadas explosivas, en la era moderna el volumen de pases por partido elevó exponencialmente las recepciones totales.
+            En el primer gráfico, cada punto representa una temporada: compara sus recepciones y touchdowns. El color identifica la ronda máxima alcanzada; al explorar los puntos también puedes consultar los juegos disputados y si el jugador fue campeón.
           </p>
         </div>
 
         <div class="step-card bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm" data-piece="3" data-step="1">
           <span class="inline-block text-xs font-bold uppercase tracking-wider text-cowboys-royal mb-2">
-            Lectura 2 · CeeDee Lamb y el techo histórico
+            Lectura 2 · Recorrido año a año
           </span>
           <h3 class="font-display font-extrabold text-xl text-cowboys-navy mb-3">
-            El nuevo estándar de productividad
+            Sigue la trayectoria del dorsal #88
           </h3>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            La producción reciente confirma que la vigencia del #88 no vive únicamente de la nostalgia, sino que sigue marcando el ritmo ofensivo de Dallas en la actualidad.
+            Usa el control de año del segundo gráfico para ver cómo cambian las recepciones y los touchdowns de cada jugador a lo largo del tiempo. Así puedes recorrer la historia del #88 desde sus primeras temporadas hasta las más recientes.
           </p>
         </div>
       </div>
@@ -740,7 +820,7 @@
               Qué respondimos
             </h3>
             <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
-              [TEXTO PENDIENTE: Sintetizar aquí cómo los datos de touchdowns, yardas y duplas con mariscales demuestran que el legado del #88 se sostiene en cuatro grandes eras consecutivas.]
+              A lo largo de esta investigación pudimos responder algunas de las preguntas más interesantes para los fans de los Dallas Cowboys, como cuáles son las 5 duplas más exitosas con el receptor #88 y cuál es el promedio general de touchdowns por año o temporada para los diferentes números de receptores.
             </p>
           </div>
         </div>
@@ -755,7 +835,7 @@
               Qué quedó abierto
             </h3>
             <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
-              [TEXTO PENDIENTE: Señalar posibles extensiones del análisis, como el impacto específico en playoffs, eficiencia por target o comparación frente a otros dorsales míticos de la NFL.]
+              Aunque esta investigación fue exhaustiva, todavía quedan varios aspectos por explorar, como otros dorsales icónicos de los Dallas Cowboys, diferentes posiciones dentro del equipo o incluso datos personales y estadísticas de los jugadores. Esto abre la posibilidad de seguir descubriendo nuevas historias y datos que complementen la investigación.
             </p>
           </div>
         </div>
@@ -770,7 +850,7 @@
               Cómo usaríamos este proceso en otras materias o en nuestro trabajo
             </h3>
             <p class="text-slate-300 text-sm leading-relaxed bg-white/5 border border-dashed border-white/25 rounded-xl p-4">
-              [TEXTO PENDIENTE: Reflexionar sobre la combinación de limpieza de datos en Python/Colab, narrativa visual y scrollytelling interactivo aplicable a periodismo, negocios o investigación.]
+              Gracias a este trabajo nos dimos cuenta de todo lo que podemos crear utilizando herramientas como Python/Colab, VS Code, entre otras. En especial para nuestra carrera, creemos que pueden ser muy útiles para desarrollar proyectos digitales y crear sitios web como este, ampliando nuestras posibilidades creativas y profesionales.
             </p>
           </div>
         </div>
